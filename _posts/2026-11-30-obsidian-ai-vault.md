@@ -18,8 +18,10 @@ AIツールが増えると、ツールごとに「起動時に読む指示ファ
 
 ```mermaid
 flowchart LR
-  pc["自宅PC<br>Obsidianで<br>閲覧・編集"] <-->|"Obsidian Git<br>プラグイン"| gh["GitHub<br>private<br>リポジトリ"]
-  gh <-->|"git pull / push"| vm["VM<br>Muse / Claude Code<br>フォルダを直接読み書き"]
+  pc["自宅PC<br>Obsidianで<br>閲覧・編集"] -->|"Obsidian Git<br>プラグイン"| gh["GitHub<br>private<br>リポジトリ"]
+  gh --> pc
+  gh -->|"git pull / push"| vm["VM<br>Muse / Claude Code<br>フォルダを直接読み書き"]
+  vm --> gh
 ```
 
 Vaultの中身はこうなっている。
