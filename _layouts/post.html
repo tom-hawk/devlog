@@ -79,7 +79,7 @@ layout: default
               lineColor: '#B4C0BC', textColor: '#DFE5E8', clusterBkg: '#11171A', clusterBorder: '#4A5659', edgeLabelBackground: '#22292C' }
           : { fontFamily: font, primaryColor: '#E6F4F1', primaryTextColor: '#1E2422', primaryBorderColor: '#0F7B6C',
               lineColor: '#5E6965', textColor: '#1E2422', clusterBkg: '#F7F8F5', clusterBorder: '#C9D1CB' },
-        flowchart: { useMaxWidth: false },  // 縮小せず実寸で描き、はみ出す分は横スクロール
+        flowchart: { useMaxWidth: true },  // 本文幅に合わせて縮小（実寸が上限）
       });
       for (const f of figures) {
         try {
@@ -94,6 +94,7 @@ layout: default
         }
       }
     };
+    await document.fonts.ready;  // 文字幅の計測が表示時のフォントとずれないよう、フォントの準備を待ってから描く
     await draw();
     dark.addEventListener('change', draw);
   }

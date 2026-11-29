@@ -286,12 +286,16 @@ $code-labels: (
 
 // ---- Mermaid 図 ----
 // ```mermaid のコードブロックを post.html のスクリプトが図に置き換える。
-// 図はコードブロックの暗い背景を使わず本文の面に置き、スマホでは縮小せず横スクロールさせる
+// 図はコードブロックの暗い背景を使わず本文の面に置き、本文幅に収まるよう縮小する（横スクロールはさせない）。
+// 実寸より大きくはしない：上限は Mermaid が svg に付ける style="max-width: 実寸px" に任せる
 .mermaid-figure {
   margin: 0 0 20px; padding: 16px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  overflow-x: auto; -webkit-overflow-scrolling: touch;
-  svg { display: block; max-width: none; height: auto; margin: 0 auto; }
+  svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+}
+// ラベルの <p> に本文用の字間・余白が効くと、Mermaid が測った幅より文字が広がって見切れるので打ち消す
+.post-content .mermaid-figure {
+  p, li { letter-spacing: normal; margin: 0; }
 }
 .post-body [hidden] { display: none; }
 
