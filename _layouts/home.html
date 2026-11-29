@@ -2,15 +2,17 @@
 layout: default
 ---
 <div class="home">
-  {{ content }}
+  <div class="home-intro">
+    {{ content }}
+  </div>
   {%- if site.posts.size > 0 -%}
   <h2 class="post-list-heading">記事一覧</h2>
-  <ul class="post-list">
+  <ul class="post-cards">
     {%- for post in site.posts -%}
-    <li>
-      <span class="post-meta">{{ post.date | date: site.minima.date_format }}</span>
-      <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
-      {%- if post.description -%}<p class="post-summary">{{ post.description | escape }}</p>{%- endif -%}
+    <li class="post-card">
+      <span class="post-card-date">{{ post.date | date: site.minima.date_format }}</span>
+      <h3 class="post-card-title"><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+      {%- if post.description -%}<p class="post-card-summary">{{ post.description | escape }}</p>{%- endif -%}
       {%- include post-tags.html tags=post.tags -%}
     </li>
     {%- endfor -%}

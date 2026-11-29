@@ -1,17 +1,36 @@
 ---
 layout: default
 ---
+{%- comment -%} 読了目安：日本語は単語数で数えられないため、文字数 ÷ 500字/分 で概算（最低1分） {%- endcomment -%}
+{%- assign reading_chars = content | strip_html | size -%}
+{%- assign reading_minutes = reading_chars | divided_by: 500.0 | ceil | at_least: 1 -%}
+{%- capture toc_list -%}{%- include toc.html html=content -%}{%- endcapture -%}
 <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
   <header class="post-header">
+    {%- include post-tags.html tags=page.tags -%}
     <h1 class="post-title p-name" itemprop="name headline">{{ page.title | escape }}</h1>
     <p class="post-meta">
       <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: site.minima.date_format }}</time>
       {%- if page.updated -%}
       ・更新 <time datetime="{{ page.updated | date_to_xmlschema }}" itemprop="dateModified">{{ page.updated | date: site.minima.date_format }}</time>
       {%- endif -%}
+      ・約{{ reading_minutes }}分
     </p>
-    {%- include post-tags.html tags=page.tags -%}
   </header>
+  {%- if toc_list != "" -%}
+  {%- comment -%}
+    目次は「広い画面用（最初から開く）」と「スマホ用（閉じて始まる）」の2つを出し、CSS のメディアクエリで片方だけ表示する。
+    <details> の開閉状態は CSS では切り替えられないため、JS を使わずに初期状態を画面幅で変えるための構成。
+  {%- endcomment -%}
+  <details class="toc toc-wide" open>
+    <summary>目次</summary>
+    <nav aria-label="目次">{{ toc_list }}</nav>
+  </details>
+  <details class="toc toc-narrow">
+    <summary>目次</summary>
+    <nav aria-label="目次">{{ toc_list }}</nav>
+  </details>
+  {%- endif -%}
   <div class="post-content e-content" itemprop="articleBody">
     {{ content }}
   </div>
