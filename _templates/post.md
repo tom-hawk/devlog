@@ -13,10 +13,13 @@ image:                              # 任意。OGP画像 /assets/images/<スラ�
 
 ## 構成・仕組み
 
-<!-- 登場する機器・サービスと、データの流れ。図はテキストで。 -->
+<!-- 登場する機器・サービスと、データの流れ。図は ```mermaid で書く（ページ上で図になる）。 -->
 
-```text
-[スマホ] --HTTPS--> [Cloudflare Worker] --> [自宅の ESP8266] --WoL--> [PC]
+```mermaid
+flowchart LR
+  phone["スマホ"] -- "HTTPS" --> worker["Cloudflare Worker"]
+  esp["自宅の ESP8266"] -- "ポーリング" --> worker
+  esp -- "WoL" --> pc["PC"]
 ```
 
 ## 手順
@@ -44,6 +47,7 @@ image:                              # 任意。OGP画像 /assets/images/<スラ�
 
 <!--
 執筆メモ（公開前に確認）
+- 構成図は ```mermaid のコードブロックで書く（flowchart。ラベルに日本語や記号を入れるときは "…" で囲む。改行は <br>）
 - 画像は /assets/images/<スラッグ>/ に置き、{{ "/assets/images/<スラッグ>/xxx.png" | relative_url }} で参照
 - コード中に {{ や {% が含まれる場合は {% raw %} 〜 {% endraw %} で囲む（Liquid に解釈されて壊れるため）
 - 秘密情報チェック：MACアドレス、グローバルIP、Worker の URL・トークン、Wi-Fi SSID/パスワード、APIキー

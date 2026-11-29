@@ -7,42 +7,44 @@ $base-font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino
 $base-font-size: 16px;
 $base-line-height: 1.85;
 $content-width: 760px;
-$brand-color: #0F6FD6;
+$brand-color: #0F7B6C;
 
 $mono-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 $narrow: 600px;   // スマホ扱いの幅
 $wide: 768px;     // 目次を最初から開く幅
+$side: 1100px;    // 本文＋右サイド目次の2カラムにする幅
 
 @import "minima";
 
-// ---- 配色（案A）：ライト／ダークは OS 設定に従う ----
+// ---- 配色（案D ラボノート）：ライト／ダークは OS 設定に従う ----
+// --surface（記事・カードの面）、--accent-soft（タグ）、--icode-*（インラインコード）は案Dの表にないため、案Dの色に合わせて決めた
 :root {
   color-scheme: light dark;
-  --page: #F5F7FA;
+  --page: #F7F8F5;
   --surface: #FFFFFF;
-  --text: #1F2933;
-  --muted: #5B6675;
-  --accent: #0F6FD6;
-  --accent-soft: #E6F2FF;
-  --border: #E1E6EC;
-  --code-bg: #1E2533;
-  --code-text: #E6E9EF;
-  --icode-bg: #EEF1F5;
-  --icode-text: #24292F;
+  --text: #1E2422;
+  --muted: #5E6965;
+  --accent: #0F7B6C;
+  --accent-soft: #E3F1EE;
+  --border: #DDE2DD;
+  --code-bg: #14191F;
+  --code-text: #DCE3EA;
+  --icode-bg: #EBEFEA;
+  --icode-text: #1E2422;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #0F1318;
-    --surface: #171C23;
-    --text: #E3E7ED;
-    --muted: #9AA5B4;
-    --accent: #6CB6FF;
-    --accent-soft: #1C2C40;
-    --border: #262E38;
-    --code-bg: #0B0E13;
-    --code-text: #E6E9EF;
-    --icode-bg: #262D37;
-    --icode-text: #E3E7ED;
+    --page: #0F1214;
+    --surface: #151A1C;
+    --text: #DFE5E8;
+    --muted: #93A09C;
+    --accent: #3CC6B0;
+    --accent-soft: #14302B;
+    --border: #262D30;
+    --code-bg: #0A0D10;
+    --code-text: #DCE3EA;
+    --icode-bg: #20282B;
+    --icode-text: #DFE5E8;
   }
 }
 
@@ -85,7 +87,9 @@ hr { border: 0; border-top: 1px solid var(--border); }
   padding: 18px 20px; margin-bottom: 14px;
   &:hover { border-color: var(--accent); }
 }
-.post-card-date { font-size: 13px; color: var(--muted); }
+// メタ情報（LOG番号・日付）は「ノートの記録欄」らしく等幅にする
+.post-card-meta { font-family: $mono-font-family; font-size: 13px; color: var(--muted); margin: 0; }
+.log-no { color: var(--accent); font-weight: 700; margin-right: 0.8em; }
 .post-card-title {
   font-size: 18px; font-weight: 700; line-height: 1.5; margin: 4px 0 6px;
   .post-link, .post-link:visited { display: inline; font-size: inherit; color: var(--text); }
@@ -105,7 +109,7 @@ hr { border: 0; border-top: 1px solid var(--border); }
   li { display: inline-block; margin: 0 0.4em 0.4em 0; }
 }
 .tag, .tag:visited {
-  display: inline-block; padding: 1px 9px; font-size: 12px; line-height: 1.6;
+  display: inline-block; padding: 1px 9px; font-family: $mono-font-family; font-size: 12px; line-height: 1.6;
   border-radius: 999px; background: var(--accent-soft); color: var(--accent);
 }
 .tag:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--accent); }
@@ -123,34 +127,81 @@ hr { border: 0; border-top: 1px solid var(--border); }
 .post-header .tag-list { margin: 0 0 0.2em; }
 .post-title { font-size: 28px; line-height: 1.45; letter-spacing: 0; margin: 6px 0 8px; }
 @media (max-width: $narrow) { .post-title { font-size: 23px; } }
-.post-header .post-meta { font-size: 13px; margin: 0; }
+.post-header .post-meta { font-family: $mono-font-family; font-size: 13px; margin: 0; }
 
 .post-content {
   p, li { letter-spacing: 0.02em; }
   h2 {
     font-size: 22px; line-height: 1.5; margin: 2.2em 0 0.8em;
-    padding: 2px 0 2px 12px; border-left: 4px solid var(--accent); border-bottom: 0;
+    padding: 0 0 8px; border-bottom: 1px solid var(--border);
   }
   > h2:first-child { margin-top: 0.4em; }
   h3 { font-size: 18px; line-height: 1.5; margin: 1.8em 0 0.6em; }
   img { display: block; margin: 1em auto; border-radius: 4px; }
 }
 
+// 章番号：記事本文の h2 に 01, 02 … を自動で振る（記事側の変更は不要。固定ページには付けない）
+.post-body { counter-reset: chapter; }
+.post-body > h2 { counter-increment: chapter; }
+.post-body > h2::before {
+  content: counter(chapter, decimal-leading-zero);
+  font-family: $mono-font-family; color: var(--accent); margin-right: 14px;
+}
+
+// ---- 記事の2カラム（PC幅のみ）----
+// minima の .wrapper（本文幅 760px 前提）からはみ出させて、本文＋右サイド目次の幅を確保する
+@media (min-width: $side) {
+  .post-layout.has-toc {
+    $layout-width: 1020px;
+    display: grid; grid-template-columns: minmax(0, 760px) 220px; column-gap: 40px;
+    margin-left: calc((100% - #{$layout-width}) / 2);
+    margin-right: calc((100% - #{$layout-width}) / 2);
+  }
+}
+
 // ---- 目次 ----
-// 広い画面では「開いた状態の目次」、スマホでは「閉じた状態の目次」だけを表示する（post.html 参照）
+// 3つ出して画面幅で1つだけ表示する（post.html 参照）
+//   1100px以上：右サイドに常時表示（sticky）／768〜1099px：本文先頭に開いた状態／767px以下：本文先頭に閉じた状態
 .toc {
   border: 1px solid var(--border); border-radius: 8px; background: var(--page);
   padding: 10px 16px; margin: 0 0 28px; font-size: 14px;
   summary { cursor: pointer; font-weight: 700; color: var(--text); }
-  ol { margin: 6px 0 4px; padding-left: 1.6em; line-height: 1.9; }
-  ol ol { margin: 0; padding-left: 1.2em; list-style: disc; font-size: 13px; }
   a, a:visited { color: var(--text); }
   a:hover { color: var(--accent); }
 }
+// 目次の章番号（本文の h2 と同じ 01, 02 …）
+.toc-list {
+  list-style: none; margin: 6px 0 4px; padding: 0; line-height: 1.8; counter-reset: toc;
+  > li { counter-increment: toc; margin-bottom: 2px; }
+  > li > a::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: $mono-font-family; font-size: 13px; font-weight: 700; color: var(--accent); margin-right: 8px;
+  }
+  ol { list-style: none; margin: 0 0 4px 2.3em; padding: 0; font-size: 13px; }
+  ol a, ol a:visited { color: var(--muted); }
+  ol a:hover { color: var(--accent); }
+}
+.toc-head {
+  font-family: $mono-font-family; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--muted);
+}
+.toc-side { display: none; }
 .toc-narrow { display: none; }
 @media (max-width: $wide - 1) {
   .toc-wide { display: none; }
   .toc-narrow { display: block; }
+}
+@media (min-width: $side) {
+  .toc-wide, .toc-narrow { display: none; }
+  .toc-side {
+    display: block; font-size: 14px;
+    a, a:visited { color: var(--text); }
+    a:hover { color: var(--accent); }
+    nav {
+      position: sticky; top: 24px;
+      max-height: calc(100vh - 48px); overflow-y: auto;  // 目次が長いときは目次の中だけスクロール
+      border-left: 1px solid var(--border); padding: 0 0 0 18px; margin-top: 8px;
+    }
+  }
 }
 
 // ---- コード ----
@@ -189,7 +240,8 @@ $code-labels: (
   python: python, py: python, ruby: ruby, rb: ruby, go: go, rust: rust,
   c: c, cpp: cpp, arduino: arduino, java: java, kotlin: kotlin, swift: swift,
   yaml: yaml, yml: yaml, toml: toml, ini: ini, sql: sql, diff: diff,
-  markdown: markdown, md: markdown, liquid: liquid, dockerfile: dockerfile, nginx: nginx
+  markdown: markdown, md: markdown, liquid: liquid, dockerfile: dockerfile, nginx: nginx,
+  mermaid: mermaid
 );
 @each $lang, $label in $code-labels {
   div.language-#{$lang}::before { content: "#{$label}"; }
@@ -231,6 +283,17 @@ $code-labels: (
   .go { color: #A8B1BF; }
   .gr, .gt { color: #FF938A; }
 }
+
+// ---- Mermaid 図 ----
+// ```mermaid のコードブロックを post.html のスクリプトが図に置き換える。
+// 図はコードブロックの暗い背景を使わず本文の面に置き、スマホでは縮小せず横スクロールさせる
+.mermaid-figure {
+  margin: 0 0 20px; padding: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  svg { display: block; max-width: none; height: auto; margin: 0 auto; }
+}
+.post-body [hidden] { display: none; }
 
 // ---- 表 ----
 .post-content table {

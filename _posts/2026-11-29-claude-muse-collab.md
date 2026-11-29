@@ -13,17 +13,22 @@ tags: [claude-code, muse]
 
 ## 構成・仕組み
 
-```text
-[自分] ──相談・依頼・最終判断── [Muse（秘書室）]
-                                  │ 仕様・ブリーフをファイルで渡す
-                                  │ /usage を確認してから起動
-                                  ▼
-                            [Claude Code（実動チーム）]
-                                  │ 実装＋テスト
-                                  ▼
-              [書庫：GitHub（コード）／ワークスペース（仕様・下書き）／アプリ基盤（画面とデータ）]
-                                  │
-              [Muse がレビュー・実機検証 → 自分に報告]
+```mermaid
+flowchart TB
+  me["自分"]
+  muse["Muse（秘書室）<br>窓口・仕様・レビュー"]
+  cc["Claude Code（実動チーム）"]
+  subgraph lib["書庫"]
+    direction LR
+    gh["GitHub<br>（コード）"]
+    ws["ワークスペース<br>（仕様・下書き）"]
+    app["アプリ基盤<br>（画面とデータ）"]
+  end
+  review["Muse がレビュー・実機検証<br>→ 自分に報告"]
+  me ---|"相談・依頼・最終判断"| muse
+  muse -- "仕様・ブリーフをファイルで渡す<br>/usage を確認してから起動" --> cc
+  cc -- "実装＋テスト" --> lib
+  lib --> review
 ```
 
 - 受け渡しは会話ではなくファイル経由。仕様書やブリーフを作業フォルダに置き、Claude Code はそれを読んで作業する

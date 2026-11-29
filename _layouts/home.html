@@ -10,7 +10,7 @@ layout: default
   <ul class="post-cards">
     {%- for post in site.posts -%}
     <li class="post-card">
-      <span class="post-card-date">{{ post.date | date: site.minima.date_format }}</span>
+      <p class="post-card-meta"><span class="log-no">{% include log-number.html url=post.url %}</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: site.minima.date_format }}</time></p>
       <h3 class="post-card-title"><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
       {%- if post.description -%}<p class="post-card-summary">{{ post.description | escape }}</p>{%- endif -%}
       {%- include post-tags.html tags=post.tags -%}

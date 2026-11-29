@@ -5,11 +5,14 @@ layout: default
 {%- assign reading_chars = content | strip_html | size -%}
 {%- assign reading_minutes = reading_chars | divided_by: 500.0 | ceil | at_least: 1 -%}
 {%- capture toc_list -%}{%- include toc.html html=content -%}{%- endcapture -%}
+{%- capture log_no -%}{%- include log-number.html url=page.url -%}{%- endcapture -%}
+<div class="post-layout{% if toc_list != "" %} has-toc{% endif %}">
 <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
   <header class="post-header">
     {%- include post-tags.html tags=page.tags -%}
     <h1 class="post-title p-name" itemprop="name headline">{{ page.title | escape }}</h1>
     <p class="post-meta">
+      {%- if log_no != "" -%}<span class="log-no">{{ log_no }}</span>{%- endif -%}
       <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: site.minima.date_format }}</time>
       {%- if page.updated -%}
       ・更新 <time datetime="{{ page.updated | date_to_xmlschema }}" itemprop="dateModified">{{ page.updated | date: site.minima.date_format }}</time>
@@ -19,8 +22,9 @@ layout: default
   </header>
   {%- if toc_list != "" -%}
   {%- comment -%}
-    目次は「広い画面用（最初から開く）」と「スマホ用（閉じて始まる）」の2つを出し、CSS のメディアクエリで片方だけ表示する。
-    <details> の開閉状態は CSS では切り替えられないため、JS を使わずに初期状態を画面幅で変えるための構成。
+    目次は3つ出し、CSS のメディアクエリで1つだけ表示する（main.scss の「目次」参照）。
+    ・本文先頭の「最初から開く」（768〜1099px）と「閉じて始まる」（767px以下）：<details> の開閉状態は CSS では切り替えられないため2つに分けている
+    ・右サイドの常時表示（1100px以上）：記事の外の <aside>。position: sticky で追従する
   {%- endcomment -%}
   <details class="toc toc-wide" open>
     <summary>目次</summary>
@@ -31,8 +35,67 @@ layout: default
     <nav aria-label="目次">{{ toc_list }}</nav>
   </details>
   {%- endif -%}
-  <div class="post-content e-content" itemprop="articleBody">
+  <div class="post-content post-body e-content" itemprop="articleBody">
     {{ content }}
   </div>
   <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
 </article>
+{%- if toc_list != "" -%}
+<aside class="toc-side">
+  <nav aria-label="目次">
+    <div class="toc-head">CONTENTS</div>
+    {{ toc_list }}
+  </nav>
+</aside>
+{%- endif -%}
+</div>
+{%- if content contains "language-mermaid" -%}
+{%- comment -%}
+  Mermaid 図：```mermaid のコードブロックがある記事だけ、Mermaid 本体を CDN から読み込んで図に置き換える（サイトで使う JS はこれだけ）。
+  描画に失敗した図は元のコードブロックのまま残す。テーマは OS のライト／ダークに合わせ、切り替えたら描き直す。
+{%- endcomment -%}
+<script type="module">
+  const blocks = document.querySelectorAll('.post-body div.language-mermaid, .post-body pre > code.language-mermaid');
+  if (blocks.length) {
+    const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    const font = getComputedStyle(document.body).fontFamily;
+    const figures = [...blocks].map((b) => {
+      const block = b.tagName === 'CODE' ? b.parentElement : b;
+      const figure = document.createElement('div');
+      figure.className = 'mermaid-figure';
+      figure.hidden = true;
+      block.before(figure);
+      return { block, figure, source: block.textContent };
+    });
+    let seq = 0;
+    const draw = async () => {
+      mermaid.initialize({
+        startOnLoad: false,
+        suppressErrorRendering: true,
+        theme: dark.matches ? 'dark' : 'default',
+        themeVariables: dark.matches
+          ? { fontFamily: font, primaryColor: '#1B2427', primaryTextColor: '#DFE5E8', primaryBorderColor: '#3CC6B0',
+              lineColor: '#B4C0BC', textColor: '#DFE5E8', clusterBkg: '#11171A', clusterBorder: '#4A5659', edgeLabelBackground: '#22292C' }
+          : { fontFamily: font, primaryColor: '#E6F4F1', primaryTextColor: '#1E2422', primaryBorderColor: '#0F7B6C',
+              lineColor: '#5E6965', textColor: '#1E2422', clusterBkg: '#F7F8F5', clusterBorder: '#C9D1CB' },
+        flowchart: { useMaxWidth: false },  // 縮小せず実寸で描き、はみ出す分は横スクロール
+      });
+      for (const f of figures) {
+        try {
+          const { svg } = await mermaid.render(`mermaid-${seq++}`, f.source);
+          f.figure.innerHTML = svg;
+          f.figure.hidden = false;
+          f.block.hidden = true;
+        } catch (e) {
+          console.error(e);
+          f.figure.hidden = true;
+          f.block.hidden = false;
+        }
+      }
+    };
+    await draw();
+    dark.addEventListener('change', draw);
+  }
+</script>
+{%- endif -%}

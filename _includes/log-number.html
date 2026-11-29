@@ -1,0 +1,12 @@
+{%- comment -%}
+  記事の通し番号を LOG-001 形式で出力する（古い記事が 001、新しい記事ほど大きい）。
+  使い方: {% include log-number.html url=post.url %}
+  site.posts は新しい順なので、番号 = 記事数 - 並び順（0始まり）。site.posts にない記事（下書きなど）は何も出力しない。
+{%- endcomment -%}
+{%- assign log_n = 0 -%}
+{%- for log_post in site.posts -%}
+  {%- if log_post.url == include.url -%}{%- assign log_n = site.posts.size | minus: forloop.index0 -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- if log_n > 0 -%}
+LOG-{% if log_n < 10 %}00{% elsif log_n < 100 %}0{% endif %}{{ log_n }}
+{%- endif -%}
