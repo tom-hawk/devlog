@@ -16,7 +16,7 @@ Wake-on-LAN（WoL）自体は既存の仕組みだが、マジックパケット
 ```mermaid
 flowchart TB
   phone["スマホ（外出先）"]
-  worker["Cloudflare Worker<br>KV に起床リクエストを置く<br>（ワンショットID・5分で失効）"]
+  worker["Cloudflare Worker<br>KV に起床リクエストを置く<br>（ワンショットID・<br>5分で失効）"]
   subgraph home["自宅（ポート開放なし）"]
     esp["ESP8266 中継機"]
     router["ルーター"]

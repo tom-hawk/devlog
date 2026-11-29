@@ -17,7 +17,7 @@ tags: [claude-code, muse]
 flowchart TB
   me["自分"]
   muse["Muse（秘書室）<br>窓口・仕様・レビュー"]
-  cc["Claude Code（実動チーム）"]
+  cc["Claude Code<br>（実動チーム）"]
   subgraph lib["書庫"]
     direction LR
     gh["GitHub<br>（コード）"]
@@ -25,8 +25,8 @@ flowchart TB
     app["アプリ基盤<br>（画面とデータ）"]
   end
   review["Muse がレビュー・実機検証<br>→ 自分に報告"]
-  me ---|"相談・依頼・最終判断"| muse
-  muse -- "仕様・ブリーフをファイルで渡す<br>/usage を確認してから起動" --> cc
+  me ---|"相談・依頼<br>最終判断"| muse
+  muse -- "仕様・ブリーフを<br>ファイルで渡す<br>/usage を確認して<br>から起動" --> cc
   cc -- "実装＋テスト" --> lib
   lib --> review
 ```

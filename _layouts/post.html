@@ -59,7 +59,9 @@ layout: default
   if (blocks.length) {
     const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
     const dark = matchMedia('(prefers-color-scheme: dark)');
-    const font = getComputedStyle(document.body).fontFamily;
+    // 文字幅の計測と表示のフォントを一致させる（main.scss の $base-font-family と同じ並び。変えるときは両方そろえる）
+    const font = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", '
+      + '"Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif';
     const figures = [...blocks].map((b) => {
       const block = b.tagName === 'CODE' ? b.parentElement : b;
       const figure = document.createElement('div');
@@ -73,13 +75,16 @@ layout: default
       mermaid.initialize({
         startOnLoad: false,
         suppressErrorRendering: true,
+        fontFamily: font,
         theme: dark.matches ? 'dark' : 'default',
         themeVariables: dark.matches
           ? { fontFamily: font, primaryColor: '#1B2427', primaryTextColor: '#DFE5E8', primaryBorderColor: '#3CC6B0',
               lineColor: '#B4C0BC', textColor: '#DFE5E8', clusterBkg: '#11171A', clusterBorder: '#4A5659', edgeLabelBackground: '#22292C' }
           : { fontFamily: font, primaryColor: '#E6F4F1', primaryTextColor: '#1E2422', primaryBorderColor: '#0F7B6C',
               lineColor: '#5E6965', textColor: '#1E2422', clusterBkg: '#F7F8F5', clusterBorder: '#C9D1CB' },
-        flowchart: { useMaxWidth: true },  // 本文幅に合わせて縮小（実寸が上限）
+        // useMaxWidth：本文幅に合わせて縮小（実寸が上限）
+        // padding：日本語は計測幅が実幅より小さく出がちなので、ノード内の余白を既定（15）より広げて見切れを防ぐ
+        flowchart: { useMaxWidth: true, padding: 24 },
       });
       for (const f of figures) {
         try {
