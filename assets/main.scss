@@ -1,0 +1,51 @@
+---
+---
+// minima 2.5 の変数を上書きしてから読み込む
+$base-font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+  "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+$base-font-size: 16px;
+$base-line-height: 1.85;
+$content-width: 760px;
+$brand-color: #2a7ae2;
+
+@import "minima";
+
+// ---- 日本語本文 ----
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { line-break: strict; overflow-wrap: anywhere; font-feature-settings: "palt" 0; }
+.post-content {
+  p, li { letter-spacing: 0.02em; }
+  h2 { font-size: 1.45rem; margin-top: 2.2em; padding-bottom: 0.25em; border-bottom: 1px solid #e3e3e3; }
+  h3 { font-size: 1.15rem; margin-top: 1.6em; }
+  img { display: block; margin: 1em auto; border-radius: 4px; }
+}
+.post-title { font-size: 1.8rem; line-height: 1.4; letter-spacing: 0; }
+@media (max-width: 600px) { .post-title { font-size: 1.45rem; } }
+
+// ---- コード ----
+code, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+code { font-size: 0.88em; overflow-wrap: anywhere; }
+pre, div.highlight pre {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  > code { white-space: pre; overflow-wrap: normal; }
+}
+
+// ---- 表 ----
+.post-content table { display: block; overflow-x: auto; }
+
+// ---- 一覧・タグ ----
+.post-summary { margin: 0.2em 0 0.4em; color: #555; }
+.tag-list {
+  list-style: none; margin: 0.3em 0 0; padding: 0;
+  li { display: inline-block; margin: 0 0.4em 0.4em 0; }
+}
+.tag {
+  display: inline-block; padding: 0.1em 0.6em; font-size: 0.85rem;
+  border: 1px solid #d0d7de; border-radius: 999px; color: #555;
+  &:hover { text-decoration: none; background: #f3f6f9; }
+}

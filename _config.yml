@@ -1,0 +1,62 @@
+# ---- サイト情報 ----
+title: Museと作る実験ノート
+description: AIアシスタント Muse と一緒に作ったアプリや自宅PC連携の技術メモ。1プロジェクト＝1記事。
+lang: ja
+author: tom-hawk
+github_username: tom-hawk
+timezone: Asia/Tokyo
+
+# ---- URL ----
+# プロジェクトサイトなので baseurl は /devlog。
+# テンプレート内のリンクは必ず `relative_url` / `absolute_url` フィルタを通す（直書き禁止）。
+url: "https://tom-hawk.github.io"
+baseurl: "/devlog"
+permalink: /posts/:title/
+
+# ---- テーマ・プラグイン（GitHub Pages のホワイトリスト内のみ）----
+theme: minima
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# ---- Markdown ----
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+
+# ---- minima 設定 ----
+header_pages:
+  - about.md
+  - tags.md
+minima:
+  date_format: "%Y-%m-%d"
+
+# ---- 既定の front matter ----
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+  - scope:
+      path: ""
+      type: drafts
+    values:
+      layout: post
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: page
+
+# ---- ビルド対象外 ----
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+  - .bundle/

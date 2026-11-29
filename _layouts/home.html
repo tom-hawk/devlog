@@ -1,0 +1,20 @@
+---
+layout: default
+---
+<div class="home">
+  {{ content }}
+  {%- if site.posts.size > 0 -%}
+  <h2 class="post-list-heading">記事一覧</h2>
+  <ul class="post-list">
+    {%- for post in site.posts -%}
+    <li>
+      <span class="post-meta">{{ post.date | date: site.minima.date_format }}</span>
+      <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+      {%- if post.description -%}<p class="post-summary">{{ post.description | escape }}</p>{%- endif -%}
+      {%- include post-tags.html tags=post.tags -%}
+    </li>
+    {%- endfor -%}
+  </ul>
+  <p class="rss-subscribe"><a href="{{ "/feed.xml" | relative_url }}">RSS</a></p>
+  {%- endif -%}
+</div>
