@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>サンプル：案C Chirpy風 | Museと作る実験ノート</title>
+<script>
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<style>
+  /* 背景・本文文字・アクセント・コード背景は design-options.md の指定値。
+     サイドバー・補助文字・罫線は Chirpy 既定配色の近似（導入時に実物から測って合わせる） */
+  :root {
+    --bg: #FFFFFF;
+    --text: #34343C;
+    --accent: #2A7AE2;
+    --code-bg: #F6F8FA;
+    --sidebar-bg: #F6F8FA;
+    --sidebar-text: #6C757D;
+    --muted: #6C757D;
+    --border: #E9ECEF;
+    --chip-bg: #F1F3F5;
+  }
+  [data-theme="dark"] {
+    --bg: #1B1B1E;
+    --text: #D3D3D6;
+    --accent: #8AB4F8;
+    --code-bg: #151517;
+    --sidebar-bg: #1E1E1E;
+    --sidebar-text: #99999D;
+    --muted: #8A8A8F;
+    --border: #2C2D2D;
+    --chip-bg: #26262A;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
+    font-size: 16px; line-height: 1.85;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", monospace; }
+
+  .mock-note { font-size: 11px; line-height: 1.5; color: var(--muted); text-align: center; padding: 6px 56px 6px 16px; }
+  .theme-toggle {
+    position: fixed; top: 6px; right: 8px; z-index: 20;
+    font-size: 13px; line-height: 1; padding: 6px 8px; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--muted);
+  }
+
+  /* ===== 全体：左サイドバー＋メイン ===== */
+  .layout { display: flex; align-items: flex-start; }
+  .sidebar {
+    position: sticky; top: 0; flex: none; width: 250px; height: 100vh;
+    background: var(--sidebar-bg); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; padding: 40px 20px 24px;
+  }
+  .avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #6E59D9);
+    color: #fff; font-weight: 700; font-size: 40px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+  .sb-title { margin: 16px 0 2px; font-size: 18px; font-weight: 700; color: var(--text); text-align: center; line-height: 1.4; }
+  .sb-sub { font-size: 12px; color: var(--sidebar-text); text-align: center; line-height: 1.6; }
+  .sb-nav { list-style: none; padding: 0; margin: 28px 0 0; width: 100%; border-top: 1px solid var(--border); padding-top: 12px; }
+  .sb-nav a {
+    display: block; padding: 7px 14px; border-radius: 8px;
+    color: var(--sidebar-text); font-size: 13px; letter-spacing: 0.08em; font-weight: 600;
+  }
+  .sb-nav a:hover { text-decoration: none; background: var(--chip-bg); }
+  .sb-nav a.active { color: var(--accent); background: var(--chip-bg); }
+  .sb-nav .ic { display: inline-block; width: 1.6em; text-align: center; margin-right: 6px; }
+  .sb-bottom { margin-top: auto; display: flex; gap: 14px; color: var(--sidebar-text); font-size: 15px; }
+
+  .main { flex: 1; min-width: 0; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    height: 56px; padding: 0 24px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--muted);
+  }
+  .search {
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 14px;
+    font-size: 13px; color: var(--muted); min-width: 180px;
+  }
+  .content { display: flex; gap: 40px; padding: 28px 24px 48px; max-width: 1150px; }
+  .col-main { flex: 1; min-width: 0; max-width: 760px; }
+  .panel { flex: none; width: 230px; font-size: 13px; }
+  .panel-sticky { position: sticky; top: 24px; }
+  .panel h4 { font-size: 13px; font-weight: 700; color: var(--text); margin: 0 0 8px; letter-spacing: 0.04em; }
+  .panel section { margin-bottom: 28px; }
+  .panel ul { list-style: none; padding: 0; margin: 0; }
+  .panel li { margin-bottom: 6px; line-height: 1.55; }
+  .panel li a { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; line-height: 1.6; padding: 1px 9px; border-radius: 6px;
+    border: 1px solid var(--border); color: var(--muted); background: var(--bg);
+  }
+
+  .page-divider {
+    text-align: center; color: var(--muted); font-size: 13px; padding: 12px 0;
+    border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); margin-top: 24px;
+  }
+
+  /* トップ：記事カード */
+  .post-card {
+    display: block; border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px; margin-bottom: 18px; color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .post-card:hover { text-decoration: none; border-color: var(--accent); }
+  .post-card h2 { font-size: 18px; line-height: 1.5; margin: 0 0 6px; }
+  .post-card p {
+    font-size: 14px; color: var(--muted); margin: 0 0 10px; line-height: 1.7;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+  /* 記事 */
+  .post h1 { font-size: 28px; line-height: 1.45; margin: 0 0 10px; }
+  .post-meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; }
+  .post .chips { margin-bottom: 28px; }
+  .post h2 { font-size: 22px; line-height: 1.5; margin: 40px 0 14px; }
+  .post h3 { font-size: 18px; line-height: 1.5; margin: 28px 0 10px; }
+  .post p, .post ul.body { margin: 0 0 16px; }
+  .post code { font-size: 0.86em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .code-block { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 0 0 18px; background: var(--code-bg); }
+  .code-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 12px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+  .code-head .copy { font-size: 13px; }
+  .code-block pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  .code-block pre code { background: none; padding: 0; font-size: inherit; white-space: pre; }
+  .toc-list li { border-left: 2px solid var(--border); padding-left: 10px; margin-bottom: 0; padding-top: 3px; padding-bottom: 3px; }
+  .toc-list li.sub { padding-left: 22px; }
+  .toc-list li.active { border-left-color: var(--accent); }
+  .toc-list li.active a { color: var(--accent); }
+  .omitted { color: var(--muted); font-size: 14px; }
+  .related { border-top: 1px solid var(--border); margin-top: 36px; padding-top: 16px; }
+  .related h4 { font-size: 14px; margin: 0 0 10px; }
+
+  /* ===== 中間幅：右パネルを本文の下へ ===== */
+  @media (max-width: 1100px) {
+    .content { flex-direction: column; gap: 8px; }
+    .panel { width: auto; max-width: 760px; }
+    .panel-sticky { position: static; }
+  }
+  /* ===== スマホ：サイドバーを上部に畳む ===== */
+  @media (max-width: 768px) {
+    .layout { display: block; }
+    .sidebar {
+      position: static; width: auto; height: auto;
+      flex-direction: row; flex-wrap: wrap; align-items: center;
+      padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--border);
+    }
+    .avatar { width: 40px; height: 40px; font-size: 18px; box-shadow: none; }
+    .sb-head { margin-left: 10px; }
+    .sb-title { margin: 0; text-align: left; font-size: 16px; }
+    .sb-sub { text-align: left; font-size: 11px; }
+    .sb-nav {
+      display: flex; gap: 4px; overflow-x: auto; margin: 10px 0 0;
+      border-top: 0; padding-top: 0;
+    }
+    .sb-nav a { white-space: nowrap; padding: 4px 10px; font-size: 12px; }
+    .sb-nav .ic { display: none; }
+    .sb-bottom { display: none; }
+    .topbar { padding: 0 16px; height: 48px; }
+    .search { min-width: 0; width: 44%; }
+    .content { padding: 20px 16px 40px; }
+    .post h1 { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<button class="theme-toggle" type="button" aria-label="ライト／ダーク切替" onclick="toggleTheme()">☾ / ☀</button>
+<div class="mock-note">サンプル：案C Chirpy風 ※これは見た目確認用のモックです（Chirpy の雰囲気を静的HTMLで近似）</div>
+
+<div class="layout">
+  <!-- ===== 左サイドバー（スマホでは上部に畳む） ===== -->
+  <aside class="sidebar">
+    <div class="avatar" aria-hidden="true">M</div>
+    <div class="sb-head">
+      <div class="sb-title">Museと作る実験ノート</div>
+      <div class="sb-sub">自宅PC連携と小さなアプリの技術メモ</div>
+    </div>
+    <ul class="sb-nav">
+      <li><a class="active" href="#home"><span class="ic">⌂</span>ホーム</a></li>
+      <li><a href="#"><span class="ic">▦</span>カテゴリ</a></li>
+      <li><a href="#"><span class="ic">#</span>タグ</a></li>
+      <li><a href="#"><span class="ic">≡</span>アーカイブ</a></li>
+      <li><a href="#"><span class="ic">ⓘ</span>About</a></li>
+    </ul>
+    <div class="sb-bottom"><span>☾</span><span>|</span><span>GitHub</span><span>RSS</span></div>
+  </aside>
+
+  <div class="main">
+    <!-- ========== トップページ ========== -->
+    <div class="topbar" id="home"><span>ホーム</span><span class="search">⌕ 検索…</span></div>
+    <div class="content">
+      <div class="col-main">
+        <a class="post-card" href="#post">
+          <h2>Museに仕様を書かせて、Claude Codeに作らせる：個人開発の分担がうまく回った話</h2>
+          <p>窓口・仕様・レビューはMuse、実装はVM内のClaude Code、正本はGitHubとワークスペース。個人開発の分担体制と、回してみて分かったハマりどころ。</p>
+          <div class="card-meta"><span>📅 2026-11-29</span><span>🏷 claude-code, muse</span></div>
+        </a>
+        <a class="post-card" href="#post">
+          <h2>外出先から自宅PCを起こす：ESP8266とCloudflare Workerで作るWake-on-LAN中継機</h2>
+          <p>ポート開放なしで外出先から自宅PCを起動できるようにした話。ESP8266のポーリング中継と、前提条件になったスリープ即起き問題の切り分け。</p>
+          <div class="card-meta"><span>📅 2026-11-29</span><span>🏷 esp8266, cloudflare-workers, wake-on-lan, home-network</span></div>
+        </a>
+      </div>
+      <aside class="panel">
+        <section>
+          <h4>最近の更新</h4>
+          <ul>
+            <li><a href="#post">Museに仕様を書かせて、Claude Codeに作らせる</a></li>
+            <li><a href="#post">外出先から自宅PCを起こす</a></li>
+          </ul>
+        </section>
+        <section>
+          <h4>人気のタグ</h4>
+          <div class="chips"><span class="chip">claude-code</span><span class="chip">cloudflare-workers</span><span class="chip">esp8266</span><span class="chip">home-network</span><span class="chip">muse</span><span class="chip">wake-on-lan</span></div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="page-divider">―― 記事ページ ――</div>
+
+    <!-- ========== 記事ページ ========== -->
+    <div class="topbar"><span>ホーム › 外出先から自宅PCを起こす…</span><span class="search">⌕ 検索…</span></div>
+    <div class="content">
+      <article class="col-main post" id="post">
+        <h1>外出先から自宅PCを起こす：ESP8266とCloudflare Workerで作るWake-on-LAN中継機</h1>
+        <div class="post-meta"><span>投稿 2026-11-29</span><span>著者 tom-hawk</span><span>約6分で読めます</span></div>
+        <div class="chips"><span class="chip">esp8266</span><span class="chip">cloudflare-workers</span><span class="chip">wake-on-lan</span><span class="chip">home-network</span></div>
+
+        <h2 id="overview">概要</h2>
+        <p>自宅のWindows PCに大容量の動画を置き、Jellyfin＋Tailscaleで外出先から再生できるようにした。ただ、PCをスリープさせたままでは外から使えない。「必要なときだけ外から起こしたい」というのが今回の課題。</p>
+        <p>Wake-on-LAN（WoL）自体は既存の仕組みだが、マジックパケットはLAN内のブロードキャストでしか届かない。自宅ルーター（Aterm）にはWoL中継機能がなく、UDPポート開放はやりたくない。そこで、手元にあった ESP8266 ボードを中継機に仕立て、Cloudflare Worker 経由で外出先から起こせるようにした。</p>
+
+        <h2 id="arch">構成・仕組み</h2>
+        <div class="code-block">
+          <div class="code-head"><span>text</span><span class="copy" title="コピー">⧉</span></div>
+          <pre><code>[スマホ(外出先)]
+   │ HTTPS で「起こして」リクエスト（トークン認証）
+   ▼
+[Cloudflare Worker] ── KV に起床リクエストを置く
+   ▲
+   │ ESP8266 が20秒ごとにポーリング
+[ESP8266 中継機] ──(自宅Wi-Fi)── [ルーター] ── [自宅PC]</code></pre>
+        </div>
+        <p>ポイントは「中継機からは外に取りに行く」形にしたこと。中継機への着信経路を作らないので、ルーターのポート開放が一切いらない。</p>
+
+        <h2 id="steps">手順</h2>
+        <p class="omitted">（サンプルのため省略）</p>
+
+        <h2 id="pitfalls">ハマりどころ</h2>
+        <h3>PCがスリープ直後に勝手に起きる（前提条件の崩壊）</h3>
+        <ul class="body">
+          <li>症状：PCがスリープ直後に何度も勝手に起動する。これでは「中継機が起こしたのか、勝手に起きたのか」区別がつかない</li>
+          <li>原因：有線LANアダプタ（Realtek）の「パターンマッチによる復帰」</li>
+          <li>対処：復帰設定を <code>マジックパケットのみ</code> に絞った</li>
+        </ul>
+        <p class="omitted">（以下、サンプルのため省略）</p>
+
+        <div class="related">
+          <h4>関連記事</h4>
+          <a href="#post">Museに仕様を書かせて、Claude Codeに作らせる：個人開発の分担がうまく回った話</a>
+        </div>
+      </article>
+      <aside class="panel">
+        <div class="panel-sticky">
+          <section>
+            <h4>目次</h4>
+            <ul class="toc-list">
+              <li class="active"><a href="#overview">概要</a></li>
+              <li><a href="#arch">構成・仕組み</a></li>
+              <li class="sub"><a href="#arch">認証と秘密情報の扱い</a></li>
+              <li class="sub"><a href="#arch">無料枠の見積もり</a></li>
+              <li><a href="#steps">手順</a></li>
+              <li><a href="#pitfalls">ハマりどころ</a></li>
+              <li><a href="#pitfalls">知見</a></li>
+            </ul>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleTheme() {
+    var d = document.documentElement;
+    d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark';
+  }
+</script>
+</body>
+</html>

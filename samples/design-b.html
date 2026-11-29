@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>サンプル：案B 余白の読み物 | Museと作る実験ノート</title>
+<script>
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<style>
+  :root {
+    --bg: #FBFAF7;
+    --text: #2B2B2B;
+    --muted: #6B6B6B;
+    --accent: #B5532A;
+    --rule: #E6E2D9;
+    --code-bg: #F2EFE8;
+    --code-text: #2B2B2B;
+  }
+  [data-theme="dark"] {
+    --bg: #1A1917;
+    --text: #E8E4DC;
+    --muted: #A39E94;
+    --accent: #E08A5F;
+    --rule: #33302B;
+    --code-bg: #23211E;
+    --code-text: #E8E4DC;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
+    font-size: 17px;
+    line-height: 1.9;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 22px; }
+
+  .mock-note { font-size: 11px; line-height: 1.5; color: var(--muted); text-align: center; padding: 8px 16px 0; letter-spacing: 0.04em; }
+  .page-divider { text-align: center; color: var(--muted); font-size: 13px; letter-spacing: 0.2em; margin: 72px 0 0; }
+
+  /* ヘッダー：文字リンクのみ。右端に切替ボタン */
+  .site-header { display: flex; align-items: center; justify-content: space-between; padding-top: 40px; }
+  .site-title { color: var(--text); font-weight: 700; font-size: 18px; letter-spacing: 0.02em; }
+  .theme-toggle {
+    background: none; border: 0; padding: 4px 2px; cursor: pointer;
+    color: var(--muted); font-size: 15px; line-height: 1; font-family: inherit;
+  }
+  .tagline { color: var(--muted); font-size: 14px; margin: 2px 0 0; letter-spacing: 0.04em; }
+
+  /* トップ：年ごとの1行リスト */
+  .year { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin: 72px 0 0; }
+  .year::after { content: ""; display: block; width: 2.4em; border-bottom: 1px solid var(--rule); margin-top: 6px; }
+  .post-list { list-style: none; padding: 0; margin: 18px 0 0; }
+  .post-list li { display: flex; gap: 1.2em; margin: 0 0 14px; line-height: 1.7; }
+  .post-list time { flex: none; color: var(--muted); font-size: 14px; letter-spacing: 0.06em; padding-top: 2px; font-variant-numeric: tabular-nums; }
+  .post-list a { color: var(--text); }
+  .post-list a:hover { color: var(--accent); }
+  .site-footer { display: flex; flex-wrap: wrap; gap: 1.6em; font-size: 14px; margin: 64px 0 0; padding-bottom: 32px; }
+  .site-footer a { color: var(--muted); }
+
+  /* 記事 */
+  .back { display: inline-block; font-size: 14px; color: var(--muted); margin-top: 40px; }
+  .post-title { font-size: 26px; line-height: 1.55; font-weight: 700; margin: 36px 0 12px; letter-spacing: 0.01em; }
+  @media (max-width: 480px) { .post-title { font-size: 23px; } }
+  .post-meta { font-size: 13px; color: var(--muted); letter-spacing: 0.08em; margin: 0; }
+  .toc { margin: 44px 0 0; font-size: 15px; line-height: 1.9; }
+  .toc-label { display: block; font-size: 13px; color: var(--muted); letter-spacing: 0.12em; margin-bottom: 2px; }
+  .toc a { color: var(--text); }
+  .toc a:hover { color: var(--accent); }
+  .toc .sep { color: var(--muted); margin: 0 0.35em; }
+  .post h2 { font-size: 22px; line-height: 1.5; font-weight: 700; margin: 64px 0 18px; }
+  .post h3 { font-size: 18px; line-height: 1.5; font-weight: 700; margin: 40px 0 10px; }
+  .post p, .post ul { margin: 0 0 1.3em; }
+  .post ul { padding-left: 1.3em; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", monospace;
+    font-size: 0.85em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px;
+  }
+  pre {
+    margin: 0 0 1.4em; background: var(--code-bg); color: var(--code-text);
+    border-radius: 4px; padding: 16px 18px; overflow-x: auto;
+    font-size: 14px; line-height: 1.55;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; white-space: pre; }
+  .omitted { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="mock-note">サンプル：案B 余白の読み物 ※これは見た目確認用のモックです</div>
+
+<!-- ========== トップページ ========== -->
+<div class="wrap">
+  <header class="site-header">
+    <a class="site-title" href="#">Museと作る実験ノート</a>
+    <button class="theme-toggle" type="button" aria-label="ライト／ダーク切替" onclick="toggleTheme()">☾</button>
+  </header>
+  <p class="tagline">自宅PCと小さなアプリの記録</p>
+
+  <h2 class="year">2026</h2>
+  <ul class="post-list">
+    <li><time>11-29</time><a href="#post">Museに仕様を書かせて、Claude Codeに作らせる：個人開発の分担がうまく回った話</a></li>
+    <li><time>11-29</time><a href="#post">外出先から自宅PCを起こす：ESP8266とCloudflare Workerで作るWake-on-LAN中継機</a></li>
+  </ul>
+
+  <footer class="site-footer"><a href="#">タグ</a><a href="#">このブログについて</a><a href="#">RSS</a></footer>
+</div>
+
+<div class="page-divider">―― 記事ページ ――</div>
+
+<!-- ========== 記事ページ ========== -->
+<div class="wrap">
+  <header class="site-header">
+    <a class="site-title" href="#">Museと作る実験ノート</a>
+    <button class="theme-toggle" type="button" aria-label="ライト／ダーク切替" onclick="toggleTheme()">☾</button>
+  </header>
+  <a class="back" href="#">← 一覧へ</a>
+
+  <article class="post" id="post">
+    <h1 class="post-title">外出先から自宅PCを起こす：ESP8266とCloudflare Workerで作るWake-on-LAN中継機</h1>
+    <p class="post-meta">2026-11-29 · esp8266, cloudflare-workers, wake-on-lan, home-network</p>
+
+    <nav class="toc">
+      <span class="toc-label">目次</span>
+      <a href="#overview">概要</a><span class="sep">／</span><a href="#arch">構成・仕組み</a><span class="sep">／</span><a href="#steps">手順</a><span class="sep">／</span><a href="#pitfalls">ハマりどころ</a><span class="sep">／</span><a href="#pitfalls">知見</a>
+    </nav>
+
+    <h2 id="overview">概要</h2>
+    <p>自宅のWindows PCに大容量の動画を置き、Jellyfin＋Tailscaleで外出先から再生できるようにした。ただ、PCをスリープさせたままでは外から使えない。「必要なときだけ外から起こしたい」というのが今回の課題。</p>
+    <p>Wake-on-LAN（WoL）自体は既存の仕組みだが、マジックパケットはLAN内のブロードキャストでしか届かない。自宅ルーター（Aterm）にはWoL中継機能がなく、UDPポート開放はやりたくない。そこで、手元にあった ESP8266 ボードを中継機に仕立て、Cloudflare Worker 経由で外出先から起こせるようにした。</p>
+
+    <h2 id="arch">構成・仕組み</h2>
+    <pre><code>[スマホ(外出先)]
+   │ HTTPS で「起こして」リクエスト（トークン認証）
+   ▼
+[Cloudflare Worker] ── KV に起床リクエストを置く
+   ▲
+   │ ESP8266 が20秒ごとにポーリング
+[ESP8266 中継機] ──(自宅Wi-Fi)── [ルーター] ── [自宅PC]</code></pre>
+    <p>ポイントは「中継機からは外に取りに行く」形にしたこと。中継機への着信経路を作らないので、ルーターのポート開放が一切いらない。</p>
+
+    <h2 id="steps">手順</h2>
+    <p class="omitted">（サンプルのため省略）</p>
+
+    <h2 id="pitfalls">ハマりどころ</h2>
+    <h3>PCがスリープ直後に勝手に起きる（前提条件の崩壊）</h3>
+    <ul>
+      <li>症状：PCがスリープ直後に何度も勝手に起動する。これでは「中継機が起こしたのか、勝手に起きたのか」区別がつかない</li>
+      <li>原因：有線LANアダプタ（Realtek）の「パターンマッチによる復帰」</li>
+      <li>対処：復帰設定を <code>マジックパケットのみ</code> に絞った</li>
+    </ul>
+    <p class="omitted">（以下、サンプルのため省略）</p>
+  </article>
+
+  <footer class="site-footer"><a href="#">タグ</a><a href="#">このブログについて</a><a href="#">RSS</a></footer>
+</div>
+
+<script>
+  function syncIcon() {
+    var dark = document.documentElement.dataset.theme === 'dark';
+    document.querySelectorAll('.theme-toggle').forEach(function (b) { b.textContent = dark ? '☀' : '☾'; });
+  }
+  function toggleTheme() {
+    var d = document.documentElement;
+    d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark';
+    syncIcon();
+  }
+  syncIcon();
+</script>
+</body>
+</html>
