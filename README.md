@@ -28,11 +28,21 @@
 - x-api
 - cloudflare-r2
 - moneyforward
+- obsidian
+- git
+- windows
+- troubleshooting
+- macbook-air
+- repair
+- ssd
+- memory
+- markdown
 
 ## シリーズ
 front matter の `series:` に次の表記をそのまま書く。記事末尾に同じシリーズの一覧が出る（`_includes/series.html`）。
 - 自宅PCを外から使う
 - Muse×Claude Codeで作ったもの
+- AIエージェント運用
 
 ## 記事の型
 - 見出しは「概要／構成・仕組み／手順／ハマりどころ／知見」の5つだけ、この順。テンプレートは `_templates/post.md`
