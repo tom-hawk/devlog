@@ -1,0 +1,25 @@
+{%- comment -%}
+  同じシリーズの記事一覧（記事末尾に出す）。front matter の `series:` が同じ記事を古い順に並べる。
+  使い方: {% include series.html %}（post レイアウトから呼ぶ。series がない記事・1本だけのシリーズでは何も出さない）
+  いま読んでいる記事はリンクにせず「この記事」と明示する。
+{%- endcomment -%}
+{%- if page.series -%}
+{%- assign series_posts = site.posts | where: "series", page.series | sort: "date" -%}
+{%- if series_posts.size > 1 -%}
+<nav class="series" aria-label="シリーズ">
+  <p class="series-head">シリーズ：{{ page.series | escape }}</p>
+  <ol class="series-list">
+    {%- for s in series_posts -%}
+    <li>
+      <span class="log-no">{% include log-number.html url=s.url %}</span>
+      {%- if s.url == page.url -%}
+      <span class="series-current" aria-current="page">{{ s.title | escape }}（この記事）</span>
+      {%- else -%}
+      <a href="{{ s.url | relative_url }}">{{ s.title | escape }}</a>
+      {%- endif -%}
+    </li>
+    {%- endfor -%}
+  </ol>
+</nav>
+{%- endif -%}
+{%- endif -%}
