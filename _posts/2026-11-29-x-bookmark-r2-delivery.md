@@ -1,7 +1,7 @@
 ---
 title: "ブックマーク動画がアプリで再生できない：Cloudflare R2と署名付きURLで配信する"
 date: 2026-11-29 18:10:00 +0900
-updated: 2026-11-29
+updated: 2026-12-06
 log: 4
 series: "Muse×Claude Codeで作ったもの"
 description: "TikTokやInstagramの動画をXブックマーク整理アプリ内で再生する話。Drive配信の限界と、R2＋Worker＋HMAC署名付きURLにした理由。写真はGoogle Driveを併用。"
@@ -14,7 +14,7 @@ X（旧Twitter）のブックマークを自動で集めてジャンル分けす
 
 ところが「メディアファイルをどこから配信するか」で詰まった。最初に試したGoogle Driveでは動画の表示がまともに動かず、配信先をCloudflare R2に変え、Workerで署名を検証してから配信する形に落ち着いた。スマホ実機で再生・シーク・音声まで確認済み。
 
-関連：Muse・Claude Codeとの分担体制は[Museに仕様を書かせて、Claude Codeに作らせる：個人開発の分担がうまく回った話]({% post_url 2026-11-29-claude-muse-collab %})
+関連：Muse・Claude Codeとの分担体制は[Museに仕様を書かせて、Claude Codeに作らせる：個人開発の分担がうまく回った話]({% post_url 2026-11-29-claude-muse-collab %})、Xのスレッド全文の読み取りは[Xのスレッド全文をログインなしで読む：非公式syndication経由のx_thread導入と監査]({% post_url 2026-12-06-x-thread-no-login %})
 
 ## 構成・仕組み
 
