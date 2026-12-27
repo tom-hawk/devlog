@@ -44,6 +44,7 @@
 - eventernote
 - gmail
 - google-calendar
+- systemd
 
 ## シリーズ
 front matter の `series:` に次の表記をそのまま書く。記事末尾に同じシリーズの一覧が出る（`_includes/series.html`）。
